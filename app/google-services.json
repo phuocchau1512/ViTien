@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "75241799356",
+    "project_id": "quanvi-348c8",
+    "storage_bucket": "quanvi-348c8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:75241799356:android:87968e1579f0098baa1ab9",
+        "android_client_info": {
+          "package_name": "com.example.vitien"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCqR6ebC1cxPJ89BhhgguuD20F1vYobFsY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
