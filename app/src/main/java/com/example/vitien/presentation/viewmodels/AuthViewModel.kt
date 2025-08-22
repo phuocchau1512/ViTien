@@ -41,6 +41,10 @@ class AuthViewModel : ViewModel() {
         }
     }
 
+    fun logout(){
+        repo.logout()
+    }
+
     fun isUserLoggedIn(): Boolean = repo.isUserLoggedIn()
 
 }

@@ -52,6 +52,20 @@ class DataViewModel : ViewModel() {
         }
     }
 
+    fun fetchExpenseStatsThisWeek() {
+        repo.getExpenseStatsThisWeek { result ->
+            result.onSuccess { stats ->
+                _expenseStats.postValue(stats)
+                errorMessage = null
+            }.onFailure {
+                errorMessage = it.message
+            }
+        }
+    }
+
+
+
+
     // ========================= BALANCE =========================
     private val _monthlyBalance = MutableLiveData<Triple<Long, Long, Long>>()
     val monthlyBalance: LiveData<Triple<Long, Long, Long>> get() = _monthlyBalance

@@ -87,13 +87,17 @@ fun HomeScreen(navController: NavController, viewModel: DataViewModel = viewMode
                         onClick = {
                             selectedIndex = index
                             when (index) {
-                                0 -> {}
+                                0 -> { /* đang ở Home, không cần navigate */ }
                                 1 -> navController.navigate("transactions") {
-                                    popUpTo("transactions") { inclusive = false }
+                                    popUpTo("home") { inclusive = false } // Giữ Home
                                     launchSingleTop = true
                                 }
                                 2 -> navController.navigate("chart") {
-                                    popUpTo("chart") { inclusive = false }
+                                    popUpTo("home") { inclusive = false } // Giữ Home
+                                    launchSingleTop = true
+                                }
+                                3 -> navController.navigate("setting") {
+                                    popUpTo("home") { inclusive = false } // Giữ Home
                                     launchSingleTop = true
                                 }
                             }

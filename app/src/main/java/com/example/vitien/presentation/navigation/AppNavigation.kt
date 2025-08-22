@@ -14,6 +14,7 @@ import com.example.vitien.presentation.screens.HomeScreen
 
 import com.example.vitien.presentation.screens.LoginScreen
 import com.example.vitien.presentation.screens.RegisterScreen
+import com.example.vitien.presentation.screens.SettingScreen
 import com.example.vitien.presentation.screens.SplashScreen
 import com.example.vitien.presentation.screens.TransactionScreen
 import com.example.vitien.presentation.viewmodels.DataViewModel
@@ -27,6 +28,7 @@ fun AppNavigation(navController: NavHostController) {
         composable("login") { LoginScreen(navController) }
         composable("home") { HomeScreen(navController,dataViewModel) }
         composable("transactions") { TransactionScreen(navController,dataViewModel) }
+        composable("setting") { SettingScreen(navController,dataViewModel) }
         composable("chart") { ChartScreen(navController,dataViewModel) }
         composable("addTransaction") { AddTransactionScreen(navController) }
         composable("editTransaction/{transactionId}") { backStackEntry ->

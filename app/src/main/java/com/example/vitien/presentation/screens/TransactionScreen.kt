@@ -112,11 +112,16 @@ fun TransactionScreen(
                         onClick = {
                             when (index) {
                                 0 -> navController.navigate("home") {
-                                    popUpTo("home") { inclusive = true }
+                                    popUpTo("home") { inclusive = true } // Xóa tất cả, chỉ còn Home
+                                    launchSingleTop = true
                                 }
                                 1 -> {}
                                 2 -> navController.navigate("chart") {
-                                    popUpTo("chart") { inclusive = false }
+                                    popUpTo("home") { inclusive = false }
+                                    launchSingleTop = true
+                                }
+                                3 -> navController.navigate("setting") {
+                                    popUpTo("home") { inclusive = false }
                                     launchSingleTop = true
                                 }
                             }
