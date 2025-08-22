@@ -16,6 +16,7 @@ interface DataRepository {
     fun getMonthlyBalance(callback: (Result<Triple<Long, Long, Long>>) -> Unit)
     fun checkBudgetAlerts(callback: (Result<List<BudgetAlert>>) -> Unit)
     fun getExpenseStatsByMonth(year: Int, month: Int, callback: (Result<List<CategoryStat>>) -> Unit)
+    fun getExpenseStatsThisWeek(callback: (Result<List<CategoryStat>>) -> Unit)
     // user
     fun getUserInfo(callback: (Result<Map<String, Any>>) -> Unit)
 

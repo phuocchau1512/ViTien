@@ -323,6 +323,68 @@ class DataRepositoryImpl : DataRepository {
         }
     }
 
+    override fun getExpenseStatsThisWeek(
+        callback: (Result<List<CategoryStat>>) -> Unit
+    ) {
+        val uid = auth.currentUser?.uid
+        if (uid == null) {
+            Log.e("Firestore", "User not logged in")
+            callback(Result.failure(Exception("User not logged in")))
+            return
+        }
+
+        val calendar = Calendar.getInstance()
+
+        // set về đầu tuần (thứ 2)
+        calendar.firstDayOfWeek = Calendar.MONDAY
+        calendar.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        val start = Timestamp(calendar.time)
+
+        // set về cuối tuần (chủ nhật)
+        calendar.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY)
+        calendar.set(Calendar.HOUR_OF_DAY, 23)
+        calendar.set(Calendar.MINUTE, 59)
+        calendar.set(Calendar.SECOND, 59)
+        calendar.set(Calendar.MILLISECOND, 999)
+        val end = Timestamp(calendar.time)
+
+        firestore.collection("Transactions")
+            .whereEqualTo("uid", uid)
+            .whereEqualTo("type", 0) // 0 = expense
+            .whereGreaterThanOrEqualTo("date", start)
+            .whereLessThanOrEqualTo("date", end)
+            .get()
+            .addOnSuccessListener { txResult ->
+                val transactions = txResult.documents.mapNotNull { doc ->
+                    doc.toObject(Transaction::class.java)?.copy(id = doc.id)
+                }
+
+                for (doc in txResult.documents) {
+                    Log.d("Firestore", "Transaction raw: ${doc.data}")
+                }
+
+                val stats = transactions.groupBy { it.categoryId }.map { (catId, txs) ->
+                    CategoryStat(
+                        name = getCategoryNameById(catId),
+                        value = txs.sumOf { it.amount.toDouble() }.toFloat(),
+                        color = getCategoryColorById(catId)
+                    )
+                }
+
+                Log.d("Firestore", "Category Stats (this week): $stats")
+                callback(Result.success(stats))
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firestore", "Error getting transactions", e)
+                callback(Result.failure(e))
+            }
+    }
+
+
     override fun getExpenseStatsByMonth(
         year: Int,
         month: Int,
@@ -377,6 +439,7 @@ class DataRepositoryImpl : DataRepository {
                 callback(Result.failure(e))
             }
     }
+
 
 
 

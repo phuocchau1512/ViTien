@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,6 +20,10 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,24 +48,35 @@ import com.example.vitien.presentation.theme.black
 import com.example.vitien.presentation.theme.darkGreen
 import com.example.vitien.presentation.theme.white
 import com.example.vitien.presentation.viewmodels.DataViewModel
+import com.example.vitien.utils.formatLargeVnd
 import com.example.vitien.utils.navItems
+
 
 // UI model (color là Color, khác với DataViewModel)
 data class UiCategoryStat(val name: String, val value: Float, val color: Color)
 
 @Composable
-fun ExpenseStatsScreen(data: List<UiCategoryStat>) {
+fun ExpenseStatsScreen(data: List<UiCategoryStat>, totalLabel: String) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
+            .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Phân bổ chi tiêu", fontWeight = FontWeight.SemiBold)
 
-        DonutChartWithCenterText(data = data, totalLabel = "Tháng này")
+        Spacer(modifier = Modifier.height(15.dp))
 
+        DonutChartWithCenterText(data = data, totalLabel = totalLabel)
+
+        Spacer(modifier = Modifier.height(15.dp))
+
+        Text(
+            text = "Chi tiết các mục:",
+            color = black,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(5.dp))
         LegendSection(data = data)
     }
 }
@@ -72,8 +88,14 @@ fun DonutChartWithCenterText(data: List<UiCategoryStat>, totalLabel: String) {
 
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(220.dp)) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val arcSize = Size(size.width * 0.8f, size.height * 0.8f)
-            val topLeft = Offset(size.width * 0.1f, size.height * 0.1f)
+            // Giữ nguyên size thật của Canvas
+            val strokeWidth = 60f
+
+            // Làm vòng tròn to ra một chút thay vì thu nhỏ (0.8f)
+            val arcSize = Size(size.width * 0.9f, size.height * 0.9f)
+
+            // Căn giữa lại (vì 0.9f nên chỉ dịch 0.05f thay vì 0.1f)
+            val topLeft = Offset(size.width * 0.05f, size.height * 0.05f)
 
             data.forEach { stat ->
                 val sweep = 360 * (stat.value / total)
@@ -84,16 +106,17 @@ fun DonutChartWithCenterText(data: List<UiCategoryStat>, totalLabel: String) {
                     useCenter = false,
                     topLeft = topLeft,
                     size = arcSize,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 40f)
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = strokeWidth)
                 )
                 startAngle += sweep
             }
         }
 
+
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(totalLabel, fontSize = 14.sp, color = Color.Gray)
             Text(
-                text = "${total.toInt()} đ",
+                text = formatLargeVnd(total.toLong()),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
@@ -107,7 +130,9 @@ fun LegendSection(data: List<UiCategoryStat>) {
     val total = data.sumOf { it.value.toDouble() }.toFloat()
 
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp), // cách 2 bên
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         data.forEach { stat ->
@@ -127,7 +152,7 @@ fun LegendSection(data: List<UiCategoryStat>) {
                     Text(stat.name, fontSize = 14.sp)
                 }
                 Text(
-                    "${percent}% - ${stat.value.toInt()} đ",
+                    "${percent}% - ${formatLargeVnd(stat.value.toLong())}",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -135,6 +160,7 @@ fun LegendSection(data: List<UiCategoryStat>) {
         }
     }
 }
+
 
 @Composable
 fun ChartScreen(
@@ -145,19 +171,22 @@ fun ChartScreen(
     val calendar = remember { java.util.Calendar.getInstance() }
     val currentYear = calendar.get(java.util.Calendar.YEAR)
     val currentMonth = calendar.get(java.util.Calendar.MONTH)
+    val currentWeek = calendar.get(java.util.Calendar.WEEK_OF_YEAR)
 
-    // State loading nằm ở screen
     var isLoading by remember { mutableStateOf(true) }
 
-    LaunchedEffect(Unit) {
+    // 0 = Tuần, 1 = Tháng
+    var selectedTab by remember { mutableIntStateOf(1) }
+
+    LaunchedEffect(selectedTab) {
         isLoading = true
-        viewModel.fetchExpenseStats(currentYear, currentMonth)
-        // vì fetchExpenseStats gọi callback -> khi dữ liệu về thì LiveData update
-        // ta có thể set loading = false tại đây
-        // hoặc nếu muốn chắc chắn hơn thì observe stats
+        if (selectedTab == 0) {
+            viewModel.fetchExpenseStatsThisWeek()
+        } else {
+            viewModel.fetchExpenseStats(currentYear, currentMonth)
+        }
     }
 
-    // Khi stats thay đổi thì tắt loading
     LaunchedEffect(stats) {
         isLoading = false
     }
@@ -208,23 +237,73 @@ fun ChartScreen(
         },
         containerColor = Color(0xFFF5F5F5)
     ) { padding ->
-        Box(
+        Column(
             modifier = Modifier
                 .padding(padding)
-                .fillMaxSize(),
-            contentAlignment = Alignment.Center
+                .fillMaxSize()
         ) {
-            when {
-                isLoading -> {
-                    CircularProgressIndicator(color = darkGreen)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .background(darkGreen),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Phân bổ chi tiêu",
+                    color = white,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            // Tabs
+            TabRow(
+                selectedTabIndex = selectedTab,
+                containerColor = Color.White,
+                contentColor = darkGreen,
+                indicator = { tabPositions ->
+                    TabRowDefaults.SecondaryIndicator(
+                        Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
+                        3.dp,
+                        Color.Red // viền đỏ giống ảnh
+                    )
                 }
-                uiStats.isEmpty() -> {
-                    Text("Không có dữ liệu chi tiêu", color = Color.Gray)
-                }
-                else -> {
-                    ExpenseStatsScreen(data = uiStats)
+            ) {
+                Tab(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    text = { Text("Tuần", fontWeight = FontWeight.Bold) }
+                )
+                Tab(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    text = { Text("Tháng", fontWeight = FontWeight.Bold) }
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                when {
+                    isLoading -> {
+                        CircularProgressIndicator(color = darkGreen)
+                    }
+                    uiStats.isEmpty() -> {
+                        Text("Không có dữ liệu chi tiêu", color = Color.Gray)
+                    }
+                    else -> {
+                        val label = if (selectedTab == 0) "Tuần này" else "Tháng này"
+                        ExpenseStatsScreen(
+                            data = uiStats.map { it.copy() }.toList(),
+                            totalLabel = label
+                        )
+                    }
                 }
             }
         }
     }
 }
+

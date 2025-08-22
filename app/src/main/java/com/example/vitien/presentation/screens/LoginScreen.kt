@@ -77,7 +77,7 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel = vie
             }
         } else if (loginSuccess == false && errorMessage != null) {
             isLoading = false
-            Toast.makeText(context, "Lỗi: $errorMessage", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Tài khoản hoặc mật khẩu không đúng!", Toast.LENGTH_LONG).show()
         }
     }
 
