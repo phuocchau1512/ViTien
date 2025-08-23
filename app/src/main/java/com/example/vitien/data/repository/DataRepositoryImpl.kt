@@ -447,6 +447,7 @@ class DataRepositoryImpl : DataRepository {
 
 
 
+
     // user
     override fun getUserInfo(callback: (Result<Map<String, Any>>) -> Unit) {
         val uid = auth.currentUser?.uid
