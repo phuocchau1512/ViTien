@@ -226,6 +226,7 @@ fun HeaderWithBalanceSection(
             total = formatLargeVnd(balance.third),
             income = formatLargeVnd(balance.first),
             expenses = formatLargeVnd(balance.second),
+            totalValue = balance.third, // để đổi màu theo dư
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(horizontal = 16.dp)
@@ -330,33 +331,42 @@ fun BalanceCard(
     total: String,
     income: String,
     expenses: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    totalValue: Long // thêm để kiểm tra âm/dương
 ) {
+    val totalColor = if (totalValue >= 0) Color(0xFF0F645F) else Color.Red // xanh nếu dư, đỏ nếu thiếu
+
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = darkGreen), // Nền xanh đậm
+        colors = CardDefaults.cardColors(containerColor = Color.White), // nền trắng
         elevation = CardDefaults.cardElevation(6.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("Tổng dư:", color = Color.White)
-            Text(total, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text("Tổng dư:", color = Color.Black, fontWeight = FontWeight.Bold)
+            Text(
+                text = total,
+                color = totalColor,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold
+            )
             Spacer(Modifier.height(8.dp))
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column {
-                    Text("Thu Nhập", color = Color.White)
-                    Text(income, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Thu Nhập:", color = Color.Black,fontWeight = FontWeight.Bold)
+                    Text(income, color = Color(0xFF0F645F), fontWeight = FontWeight.Bold) // xanh
                 }
                 Column {
-                    Text("Chi tiêu", color = Color.White)
-                    Text(expenses, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Chi tiêu:", color = Color.Black,fontWeight = FontWeight.Bold)
+                    Text(expenses, color = Color.Red, fontWeight = FontWeight.Bold) // đỏ
                 }
             }
         }
     }
 }
+
 
 
 @Composable
