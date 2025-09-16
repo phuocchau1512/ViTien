@@ -10,5 +10,6 @@ data class BudgetAlert(
 enum class AlertStatus {
     OVER_LIMIT, // vượt hạn mức
     NEAR_LIMIT, // gần đạt 80%
+    OVER_HALF,
     OK          // an toàn
 }

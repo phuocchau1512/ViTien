@@ -167,19 +167,21 @@ fun ChartScreen(
     navController: NavController,
     viewModel: DataViewModel = viewModel()
 ) {
-    val stats by viewModel.expenseStats.observeAsState(emptyList())
+   /* val stats by viewModel.expenseStats.observeAsState(emptyList())*/
     val calendar = remember { java.util.Calendar.getInstance() }
     val currentYear = calendar.get(java.util.Calendar.YEAR)
     val currentMonth = calendar.get(java.util.Calendar.MONTH)
     val currentWeek = calendar.get(java.util.Calendar.WEEK_OF_YEAR)
 
-    var isLoading by remember { mutableStateOf(true) }
+    val stats by viewModel.expenseStats.observeAsState(emptyList())
+    val isLoading by viewModel.isLoading.observeAsState(true)
+
+    /*var isLoading by remember { mutableStateOf(true) }*/
 
     // 0 = Tuần, 1 = Tháng
     var selectedTab by remember { mutableIntStateOf(1) }
 
     LaunchedEffect(selectedTab) {
-        isLoading = true
         if (selectedTab == 0) {
             viewModel.fetchExpenseStatsThisWeek()
         } else {
@@ -187,9 +189,13 @@ fun ChartScreen(
         }
     }
 
-    LaunchedEffect(stats) {
+
+
+
+
+    /*LaunchedEffect(stats) {
         isLoading = false
-    }
+    }*/
 
     val uiStats = stats.map {
         UiCategoryStat(

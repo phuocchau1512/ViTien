@@ -298,6 +298,7 @@ class DataRepositoryImpl : DataRepository {
                             val status = when {
                                 spent >= budget.amount -> AlertStatus.OVER_LIMIT
                                 spent >= budget.amount * 0.8 -> AlertStatus.NEAR_LIMIT
+                                spent >= budget.amount * 0.5 -> AlertStatus.OVER_HALF
                                 else -> AlertStatus.OK
                             }
 
@@ -364,6 +365,7 @@ class DataRepositoryImpl : DataRepository {
                 }
 
                 for (doc in txResult.documents) {
+                    Log.d("Firestore", "cua tuan nay chart")
                     Log.d("Firestore", "Transaction raw: ${doc.data}")
                 }
 

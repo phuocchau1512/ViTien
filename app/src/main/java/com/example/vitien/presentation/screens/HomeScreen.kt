@@ -147,13 +147,16 @@ fun HomeScreen(navController: NavController, viewModel: DataViewModel = viewMode
                                 alert.spent
                             )
                         }/${formatVnd(alert.limit)})"
-
                         AlertStatus.NEAR_LIMIT -> "🔔 ${getCategoryNameById(alert.categoryId)} sắp chạm hạn mức (${
                             formatVnd(
                                 alert.spent
                             )
                         }/${formatVnd(alert.limit)})"
-
+                        AlertStatus.OVER_HALF -> "🔔 ${getCategoryNameById(alert.categoryId)} đã vượt một nửa (${
+                            formatVnd(
+                                alert.spent
+                            )
+                        }/${formatVnd(alert.limit)})"
                         AlertStatus.OK -> null // Không cần thông báo khi ổn
                     }
                 }

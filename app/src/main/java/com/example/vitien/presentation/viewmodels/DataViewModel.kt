@@ -40,28 +40,36 @@ class DataViewModel : ViewModel() {
     // ========================= EXPENSE STATS =========================
     private val _expenseStats = MutableLiveData<List<CategoryStat>>()
     val expenseStats: LiveData<List<CategoryStat>> get() = _expenseStats
+    private val _isLoading = MutableLiveData<Boolean>()
+    val isLoading: LiveData<Boolean> get() = _isLoading
+
 
     fun fetchExpenseStats(year: Int, month: Int) {
+        _isLoading.postValue(true)
         repo.getExpenseStatsByMonth(year, month) { result ->
             result.onSuccess { stats ->
                 _expenseStats.postValue(stats)
-                errorMessage = null
+                _isLoading.postValue(false)
             }.onFailure {
                 errorMessage = it.message
+                _isLoading.postValue(false)
             }
         }
     }
 
     fun fetchExpenseStatsThisWeek() {
+        _isLoading.postValue(true)
         repo.getExpenseStatsThisWeek { result ->
             result.onSuccess { stats ->
                 _expenseStats.postValue(stats)
-                errorMessage = null
+                _isLoading.postValue(false)
             }.onFailure {
                 errorMessage = it.message
+                _isLoading.postValue(false)
             }
         }
     }
+
 
 
 
